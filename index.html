@@ -53,8 +53,12 @@ footer{text-align:center;color:#c4c9e5;font-size:12px;margin:20px auto 0}
     <input id="fullname" type="text" maxlength="42" placeholder="Ex. : Aïcha HOUNKPE" autocomplete="name">
     <label for="zoom">3. Ajuste le zoom de ta photo</label>
     <input id="zoom" type="range" min="1" max="2.8" value="1" step=".01">
-    <p class="hint">Tu peux aussi faire glisser la photo directement dans le cercle pour bien la cadrer.</p>
+    <label for="rotation">4. Oriente ta photo</label>
+    <input id="rotation" type="range" min="-180" max="180" value="0" step="1">
+    <p class="hint">Utilise les boutons pour tourner par quart de tour, ou le curseur pour régler précisément. Tu peux aussi faire glisser la photo dans le cercle.</p>
     <div class="actions">
+      <button class="secondary" id="turnLeft">↶ Tourner à gauche</button>
+      <button class="secondary" id="turnRight">↷ Tourner à droite</button>
       <button class="secondary" id="center">Recentrer la photo</button>
       <button class="secondary" id="reset">Réinitialiser</button>
       <button class="primary" id="download">Télécharger mon affiche (PNG)</button>
@@ -73,22 +77,29 @@ footer{text-align:center;color:#c4c9e5;font-size:12px;margin:20px auto 0}
 const W=1334,H=1536;
 const canvas=document.getElementById('poster'),ctx=canvas.getContext('2d');
 const photoInput=document.getElementById('photo'),nameInput=document.getElementById('fullname');
-const zoomInput=document.getElementById('zoom'),status=document.getElementById('status');
-const template=new Image(); template.src='affiche-modele.jpg';
-let portrait=null, scale=1, offsetX=0, offsetY=0, dragging=false, lastX=0,lastY=0;
+const zoomInput=document.getElementById('zoom'),rotationInput=document.getElementById('rotation'),status=document.getElementById('status');
+const template=new Image();
+template.onload=draw;
+template.onerror=()=>{status.textContent='Le modèle affiche-modele.jpg est introuvable. Vérifie qu’il est dans le même dossier que index.html.';};
+template.src='./affiche-modele.jpg';
+let portrait=null, scale=1, angle=0, offsetX=0, offsetY=0, dragging=false, lastX=0,lastY=0;
 const circle={x:667,y:864,r:288};
 
 function draw(){
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  // Dessiner d'abord le modèle, puis la photo par-dessus dans l'ouverture circulaire.
+  if(template.complete && template.naturalWidth) ctx.drawImage(template,0,0,W,H);
   if(portrait){
-    const base=Math.max((circle.r*2)/portrait.width,(circle.r*2)/portrait.height);
+    const photoRadius=285; // laisse visibles les fins contours du cercle du modèle
+    const base=Math.max((photoRadius*2)/portrait.width,(photoRadius*2)/portrait.height);
     const dw=portrait.width*base*scale,dh=portrait.height*base*scale;
-    ctx.save();ctx.beginPath();ctx.arc(circle.x,circle.y,circle.r,0,Math.PI*2);ctx.clip();
-    ctx.drawImage(portrait,circle.x-dw/2+offsetX,circle.y-dh/2+offsetY,dw,dh);
+    ctx.save();ctx.beginPath();ctx.arc(circle.x,circle.y,photoRadius,0,Math.PI*2);ctx.clip();
+    ctx.translate(circle.x+offsetX,circle.y+offsetY);
+    ctx.rotate(angle*Math.PI/180);
+    ctx.drawImage(portrait,-dw/2,-dh/2,dw,dh);
     ctx.restore();
   }
-  if(template.complete && template.naturalWidth) ctx.drawImage(template,0,0,W,H);
   const name=nameInput.value.trim();
   if(name){
     ctx.save();
@@ -106,14 +117,22 @@ photoInput.addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0]; if(!file)return;
   if(!file.type.startsWith('image/')){status.textContent='Choisis un fichier image valide.';return;}
   const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{portrait=im;scale=1;offsetX=0;offsetY=0;zoomInput.value='1';draw();URL.revokeObjectURL(url);status.textContent='Photo ajoutée. Fais-la glisser dans le cercle pour ajuster le cadrage.';};
+  im.onload=()=>{portrait=im;scale=1;angle=0;offsetX=0;offsetY=0;zoomInput.value='1';rotationInput.value='0';draw();URL.revokeObjectURL(url);status.textContent='Photo ajoutée. Tu peux la tourner, zoomer et la faire glisser dans le cercle.';};
   im.onerror=()=>{status.textContent='Impossible de lire cette image. Essaie une autre photo.';URL.revokeObjectURL(url);};
   im.src=url;
 });
 nameInput.addEventListener('input',draw);
 zoomInput.addEventListener('input',()=>{scale=Number(zoomInput.value);draw();});
+rotationInput.addEventListener('input',()=>{angle=Number(rotationInput.value);draw();});
+function rotateBy(degrees){
+  angle=((angle+degrees+180)%360+360)%360-180;
+  rotationInput.value=String(angle);
+  draw();
+}
+document.getElementById('turnLeft').addEventListener('click',()=>rotateBy(-90));
+document.getElementById('turnRight').addEventListener('click',()=>rotateBy(90));
 document.getElementById('center').addEventListener('click',()=>{offsetX=0;offsetY=0;draw();});
-document.getElementById('reset').addEventListener('click',()=>{portrait=null;offsetX=0;offsetY=0;scale=1;photoInput.value='';nameInput.value='';zoomInput.value='1';draw();status.textContent='Affiche réinitialisée.';});
+document.getElementById('reset').addEventListener('click',()=>{portrait=null;offsetX=0;offsetY=0;scale=1;angle=0;photoInput.value='';nameInput.value='';zoomInput.value='1';rotationInput.value='0';draw();status.textContent='Affiche réinitialisée.';});
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 canvas.addEventListener('pointerdown',e=>{if(!portrait)return;dragging=true;const p=point(e);lastX=p.x;lastY=p.y;canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!dragging)return;const p=point(e);offsetX+=p.x-lastX;offsetY+=p.y-lastY;lastX=p.x;lastY=p.y;draw();});
