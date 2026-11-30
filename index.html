@@ -1,174 +1,131 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tech Campus Clubs - Mon affiche</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#30277f">
+<title>Mon affiche personnalisée — BUE-ENSPD</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #07152f;
-  color: white;
-  text-align: center;
-  padding: 25px 15px;
-}
-header { margin-bottom: 25px; }
-h1 { color: #35baff; }
-p { color: #d5e7ff; }
-.container {
-  max-width: 520px;
-  margin: auto;
-  background: #10264a;
-  padding: 20px;
-  border-radius: 18px;
-}
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  border-radius: 9px;
-  border: none;
-  font-size: 16px;
-}
-button {
-  background: #078cff;
-  color: white;
-  font-weight: bold;
-}
-canvas {
-  width: 100%;
-  height: auto;
-  border-radius: 8px;
-  margin-top: 15px;
-  background: #06132b;
-}
+:root{--navy:#171c4b;--purple:#30277f;--blue:#2563eb;--gold:#f2df36}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#101735,#24205e);font-family:Arial,Helvetica,sans-serif;color:#fff;padding:24px 14px 40px}
+main{max-width:900px;margin:auto}
+header{text-align:center;margin:4px auto 22px}
+header .eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d8d5ff}
+h1{font-size:clamp(24px,5vw,38px);margin:9px 0 6px}
+header p{color:#d8dcf4;margin:0}
+.layout{display:grid;grid-template-columns:minmax(260px, .85fr) minmax(300px,1.15fr);gap:22px;align-items:start}
+.panel,.preview{background:#fff;color:#172044;border-radius:18px;padding:22px;box-shadow:0 18px 50px #05091d66}
+.panel h2{margin:0 0 18px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 7px}
+input[type=text],input[type=file]{width:100%;padding:13px;border:1px solid #cbd2e4;border-radius:10px;background:#f8f9fc;color:#182044;font:inherit}
+input[type=file]{padding:10px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.hint{font-size:12px;color:#68728c;line-height:1.5;margin:7px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+button{border:0;border-radius:11px;padding:13px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.primary{background:#1678ef;color:white;grid-column:1/-1}
+.secondary{background:#edf1fa;color:#1b2851}
+button:active{transform:translateY(1px)}
+.preview h2{font-size:17px;margin:0 0 12px}
+.canvas-wrap{width:100%;background:#f3f4f8;border-radius:10px;overflow:hidden;line-height:0}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.status{font-size:12px;color:#64708a;line-height:1.5;margin:12px 0 0}
+footer{text-align:center;color:#c4c9e5;font-size:12px;margin:20px auto 0}
+@media(max-width:700px){body{padding:18px 11px 30px}.layout{grid-template-columns:1fr}.panel,.preview{padding:17px}}
 </style>
 </head>
 <body>
-
+<main>
 <header>
-<h1>TECH CAMPUS CLUBS</h1>
-<p>Université de Parakou</p>
-<p>Personnalise ton visuel !</p>
+  <div class="eyebrow">Université de Parakou · BUE-ENSPD</div>
+  <h1>Personnalise ton affiche</h1>
+  <p>Ajoute ta photo et ton nom, puis télécharge ton visuel.</p>
 </header>
-
-<div class="container">
-<h2>Mon affiche personnalisée</h2>
-
-<label>Choisis ta photo :</label>
-<input type="file" id="photo" accept="image/*">
-
-<label>Ton nom :</label>
-<input type="text" id="nom" placeholder="Entre ton nom">
-
-<label>Ton message :</label>
-<input type="text" id="message" placeholder="J'y serai !">
-
-<button onclick="generer()">Créer mon affiche</button>
-
-<canvas id="affiche" width="1080" height="1350"></canvas>
-
-<button onclick="telecharger()">Télécharger mon affiche</button>
+<div class="layout">
+  <section class="panel">
+    <h2>Mes informations</h2>
+    <label for="photo">1. Choisis ta photo</label>
+    <input id="photo" type="file" accept="image/*">
+    <p class="hint">Choisis une photo nette, de préférence un portrait où ton visage est bien visible.</p>
+    <label for="fullname">2. Nom et prénom</label>
+    <input id="fullname" type="text" maxlength="42" placeholder="Ex. : Aïcha HOUNKPE" autocomplete="name">
+    <label for="zoom">3. Ajuste le zoom de ta photo</label>
+    <input id="zoom" type="range" min="1" max="2.8" value="1" step=".01">
+    <p class="hint">Tu peux aussi faire glisser la photo directement dans le cercle pour bien la cadrer.</p>
+    <div class="actions">
+      <button class="secondary" id="center">Recentrer la photo</button>
+      <button class="secondary" id="reset">Réinitialiser</button>
+      <button class="primary" id="download">Télécharger mon affiche (PNG)</button>
+    </div>
+    <p class="status" id="status">Importe une photo pour commencer. Ton image reste sur ton appareil : elle n'est pas envoyée sur un serveur.</p>
+  </section>
+  <section class="preview">
+    <h2>Aperçu de ton affiche</h2>
+    <div class="canvas-wrap"><canvas id="poster" width="1334" height="1536"></canvas></div>
+    <p class="status">Le téléchargement crée une image PNG de haute qualité, prête à être partagée.</p>
+  </section>
 </div>
-
+<footer>Tech Campus Clubs · Université de Parakou</footer>
+</main>
 <script>
-const canvas = document.getElementById("affiche");
-const ctx = canvas.getContext("2d");
-const photo = document.getElementById("photo");
+const W=1334,H=1536;
+const canvas=document.getElementById('poster'),ctx=canvas.getContext('2d');
+const photoInput=document.getElementById('photo'),nameInput=document.getElementById('fullname');
+const zoomInput=document.getElementById('zoom'),status=document.getElementById('status');
+const template=new Image(); template.src='affiche-modele.jpg';
+let portrait=null, scale=1, offsetX=0, offsetY=0, dragging=false, lastX=0,lastY=0;
+const circle={x:667,y:864,r:288};
 
-let image = null;
-
-function generer() {
-  const fond = ctx.createLinearGradient(0,0,1080,1350);
-  fond.addColorStop(0,"#06132e");
-  fond.addColorStop(1,"#0757a8");
-
-  ctx.fillStyle = fond;
-  ctx.fillRect(0,0,1080,1350);
-
-  ctx.fillStyle = "#28baff";
-  ctx.font = "bold 65px Arial";
-  ctx.textAlign = "center";
-  ctx.fillText("TECH CAMPUS CLUBS",540,130);
-
-  ctx.fillStyle = "white";
-  ctx.font = "38px Arial";
-  ctx.fillText("UNIVERSITÉ DE PARAKOU",540,195);
-
-  ctx.strokeStyle = "#20aaff";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(120,250,840,750);
-
-  if(image) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(125,255,830,740);
-    ctx.clip();
-
-    const ratio = Math.max(
-      830/image.width,
-      740/image.height
-    );
-    const w = image.width*ratio;
-    const h = image.height*ratio;
-
-    ctx.drawImage(
-      image,
-      540-w/2,
-      625-h/2,
-      w,h
-    );
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  if(portrait){
+    const base=Math.max((circle.r*2)/portrait.width,(circle.r*2)/portrait.height);
+    const dw=portrait.width*base*scale,dh=portrait.height*base*scale;
+    ctx.save();ctx.beginPath();ctx.arc(circle.x,circle.y,circle.r,0,Math.PI*2);ctx.clip();
+    ctx.drawImage(portrait,circle.x-dw/2+offsetX,circle.y-dh/2+offsetY,dw,dh);
     ctx.restore();
-  } else {
-    ctx.fillStyle = "#17365e";
-    ctx.fillRect(125,255,830,740);
-    ctx.fillStyle = "white";
-    ctx.font = "45px Arial";
-    ctx.fillText("TA PHOTO ICI",540,630);
   }
-
-  ctx.fillStyle = "white";
-  ctx.font = "bold 65px Arial";
-  ctx.fillText(
-    document.getElementById("nom").value || "TON NOM",
-    540,1100
-  );
-
-  ctx.fillStyle = "#52c8ff";
-  ctx.font = "55px Arial";
-  ctx.fillText(
-    document.getElementById("message").value || "J'Y SERAI !",
-    540,1200
-  );
-
-  ctx.font = "30px Arial";
-  ctx.fillStyle = "#c8eaff";
-  ctx.fillText("Innovation • Technologie • Partage",540,1280);
+  if(template.complete && template.naturalWidth) ctx.drawImage(template,0,0,W,H);
+  const name=nameInput.value.trim();
+  if(name){
+    ctx.save();
+    let size=54;
+    ctx.font=`700 ${size}px Arial, sans-serif`;
+    while(ctx.measureText(name).width>1050 && size>28){size-=2;ctx.font=`700 ${size}px Arial, sans-serif`;}
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.shadowColor='rgba(10,8,48,.35)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+    ctx.fillStyle='#fff';ctx.fillText(name.toLocaleUpperCase('fr-FR'),667,1300,1080);
+    ctx.restore();
+  }
 }
-
-photo.addEventListener("change",function(e) {
-  const file = e.target.files[0];
-  if(!file) return;
-
-  image = new Image();
-  image.onload = generer;
-  image.src = URL.createObjectURL(file);
+template.onload=draw;
+photoInput.addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0]; if(!file)return;
+  if(!file.type.startsWith('image/')){status.textContent='Choisis un fichier image valide.';return;}
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{portrait=im;scale=1;offsetX=0;offsetY=0;zoomInput.value='1';draw();URL.revokeObjectURL(url);status.textContent='Photo ajoutée. Fais-la glisser dans le cercle pour ajuster le cadrage.';};
+  im.onerror=()=>{status.textContent='Impossible de lire cette image. Essaie une autre photo.';URL.revokeObjectURL(url);};
+  im.src=url;
 });
-
-function telecharger() {
-  generer();
-  const lien = document.createElement("a");
-  lien.download = "mon-affiche-tech-campus.png";
-  lien.href = canvas.toDataURL("image/png");
-  lien.click();
-}
-
-generer();
+nameInput.addEventListener('input',draw);
+zoomInput.addEventListener('input',()=>{scale=Number(zoomInput.value);draw();});
+document.getElementById('center').addEventListener('click',()=>{offsetX=0;offsetY=0;draw();});
+document.getElementById('reset').addEventListener('click',()=>{portrait=null;offsetX=0;offsetY=0;scale=1;photoInput.value='';nameInput.value='';zoomInput.value='1';draw();status.textContent='Affiche réinitialisée.';});
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+canvas.addEventListener('pointerdown',e=>{if(!portrait)return;dragging=true;const p=point(e);lastX=p.x;lastY=p.y;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const p=point(e);offsetX+=p.x-lastX;offsetY+=p.y-lastY;lastX=p.x;lastY=p.y;draw();});
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('pointercancel',()=>dragging=false);
+document.getElementById('download').addEventListener('click',()=>{
+  if(!portrait){status.textContent='Ajoute d’abord ta photo avant de télécharger.';return;}
+  if(!nameInput.value.trim()){status.textContent='Saisis ton nom et prénom avant de télécharger.';nameInput.focus();return;}
+  const a=document.createElement('a');a.download='mon-affiche-BUE-ENSPD.png';a.href=canvas.toDataURL('image/png');a.click();
+  status.textContent='Ton affiche a été téléchargée. Bravo !';
+});
+draw();
 </script>
-
 </body>
-  </html>
-  
+</html>
